@@ -315,6 +315,9 @@ func ParseKey(q Question, raw string) (Question, error) {
 			key = append(key, i)
 		}
 	}
+	if len(key) == 0 {
+		return q, fmt.Errorf("give at least one option letter, like b or a, c")
+	}
 	if q.Kind == Single && len(key) != 1 {
 		return q, fmt.Errorf("question %d takes exactly one correct option, and %d were given", q.Number, len(key))
 	}

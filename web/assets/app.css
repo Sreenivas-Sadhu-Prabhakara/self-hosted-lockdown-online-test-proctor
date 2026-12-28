@@ -99,7 +99,7 @@ body.take .topbar a.home { display: none; }
 .testbar .clock { font-family: var(--mono); font-size: 1.3rem; font-weight: 800; font-variant-numeric: tabular-nums; }
 .testbar .clock.low { color: var(--bad); }
 .testbar .sp { margin-left: auto; }
-.testbar .net { font-size: .8rem; }
+.testbar .net { font-size: .8rem; white-space: normal; } /* the NOT CONNECTED warning must wrap on a phone, not run off it */
 .paper { max-width: 760px; margin: 0 auto; padding: 16px; user-select: none; -webkit-user-select: none; }
 .paper input[type=text] { user-select: text; -webkit-user-select: text; }
 .paper h2.sec { font-size: 1rem; margin: 24px 0 6px; color: var(--ink-2); }

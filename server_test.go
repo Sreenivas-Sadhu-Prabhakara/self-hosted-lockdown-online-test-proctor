@@ -247,10 +247,18 @@ func TestSecondBrowserRefusedThenReleased(t *testing.T) {
 	if rep["integrity"].(map[string]any)["secondBrowser"].(float64) != 1 {
 		t.Fatal("second-browser refusal not in the log")
 	}
+	r.take(s["token"].(string), "/api/t/answer", map[string]any{"number": 1, "choices": []int{1}})
 	r.p("POST", "/api/p/release", map[string]string{"paper": paper, "candidate": ids[0]})
 	_, s2, body := r.start(codes[0], browserB)
-	if s2["token"] != s["token"] {
+	if s2["remainingMs"] != s["remainingMs"] || len(s2["answers"].([]any)) != 1 {
 		t.Fatalf("release did not hand over the same sitting: %s", body)
+	}
+	// Review: the old browser kept its token and could answer beside the new one.
+	if s2["token"] == s["token"] {
+		t.Fatal("the new browser got the old browser's token")
+	}
+	if code, _, _ := r.take(s["token"].(string), "/api/t/answer", map[string]any{"number": 2, "choices": []int{0}}); code != http.StatusNotFound {
+		t.Fatalf("the released browser can still answer: %d", code)
 	}
 	if code, _, _ := r.start(codes[0], browserA); code != http.StatusConflict {
 		t.Fatal("old browser should now be the second one")

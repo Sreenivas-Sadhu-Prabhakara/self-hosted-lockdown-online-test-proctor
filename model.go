@@ -543,6 +543,8 @@ func (c *Candidate) Release(by string, now time.Time) error {
 		return conflictf("%s has not started, so there is nothing to release", c.Name)
 	}
 	c.Session.Browser = ""
+	// A new token, so the old browser cannot keep answering beside the new one.
+	c.Session.Token = randomHex(16)
 	c.Session.log(exam.EvReleased, "by "+by, now)
 	return nil
 }

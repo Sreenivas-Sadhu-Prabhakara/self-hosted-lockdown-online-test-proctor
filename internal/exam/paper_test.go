@@ -151,4 +151,10 @@ func TestParseKeyCorrection(t *testing.T) {
 	if q1.Key[0] != 1 {
 		t.Error("ParseKey changed the original question")
 	}
+	// Review: "," left a [multi] question with no correct option, so every attempt scored the penalty.
+	for _, raw := range []string{",", " , ", "()"} {
+		if _, err := ParseKey(q2, raw); err == nil {
+			t.Errorf("the key %q was accepted", raw)
+		}
+	}
 }

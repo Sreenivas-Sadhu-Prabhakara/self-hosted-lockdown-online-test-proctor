@@ -224,6 +224,8 @@
   }
 
   $("w-save").addEventListener("click", function () {
+    var blank = RULES.filter(function (r) { return $("r-" + r).value.trim() === ""; });
+    if (blank.length) { flash("Give every flag threshold a number. 0 switches a rule off; a blank box is not the default.", "bad"); return; }
     var rules = {};
     RULES.forEach(function (r) { rules[r] = Number($("r-" + r).value) || 0; });
     var body = { id: paper ? paper.brief.id : "", title: $("w-title").value, minutes: Number($("w-minutes").value) || 0, source: $("w-source").value,

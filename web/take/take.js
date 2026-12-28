@@ -286,6 +286,10 @@
         var inp = el("input"); inp.type = "text"; inp.id = id; inp.inputMode = "decimal"; inp.autocomplete = "off";
         inp.value = a ? a.value : "";
         inp.addEventListener("change", function () { save(q.number); });
+        inp.addEventListener("input", function () { // an edited number is not the saved one until it is sent
+          var x = answers[q.number];
+          if (x.state === "saved") { x.state = ""; x.msg = "changed, not saved yet: press Enter or leave the box to save"; paint(q.number); }
+        });
         inp.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); save(q.number); } });
         fs.appendChild(lab); fs.appendChild(inp);
       } else {
