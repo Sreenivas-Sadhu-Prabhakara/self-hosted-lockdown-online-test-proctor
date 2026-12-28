@@ -1,0 +1,23 @@
+# the built binary
+/self-hosted-lockdown-online-test-proctor
+/self-hosted-lockdown-online-test-proctor.exe
+
+# the test data: candidates' names, answers, event logs and webcam images — never commit them
+*-data.json
+*-data.json.tmp-*
+*-data.json.snapshots/
+*.snapshots/
+results-*.csv
+
+# TLS keys you generate for LAN use
+*.pem
+*.key
+
+# scratch
+.tmp/
+
+.DS_Store
+*.swp
+*~
+.idea/
+.vscode/

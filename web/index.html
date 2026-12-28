@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data: blob:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'; connect-src 'self'">
+<meta name="robots" content="noindex, nofollow">
+<title>Lockdown Online-Test Proctor · Open MSME</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> Test Proctor <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <span class="tag" id="data-file" title="Where your data is stored"></span>
+    <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Education &amp; skilling · India and the Philippines</p>
+    <h1>Self-hosted lockdown online-test proctor</h1>
+    <p class="lede">Run your weekly online test from your own computer: timed papers in fullscreen, a log of every tab switch and focus loss, optional webcam snapshots, automatic scoring of objective questions, and an integrity report per candidate that flags sessions for a person to review.</p>
+    <div class="who">
+      <span class="pill">Coaching, review and skilling centres</span>
+      <span class="pill reg">Flags for review — never a verdict</span>
+      <span class="pill">Runs on your machine · nothing leaves it</span>
+    </div>
+  </section>
+
+  <section class="card" id="signin" hidden>
+    <h2>Sign in with the proctor key</h2>
+    <p class="hint">The key was printed in the terminal when the tool started, as part of the proctor address. Candidates never need it, and must never see it: anyone with it can read the answer key. This page keeps it only until you close the tab.</p>
+    <form id="signin-form" class="row2">
+      <div class="field">
+        <label for="key">Proctor key</label>
+        <input type="password" id="key" autocomplete="off" spellcheck="false">
+      </div>
+      <div class="field"><span class="hint">&nbsp;</span><div class="btnrow"><button class="btn primary" type="submit">Sign in</button></div></div>
+    </form>
+  </section>
+
+  <div class="row2 paperline">
+    <div class="field">
+      <label for="paper">Paper <span class="hint">every tab below works on this one</span></label>
+      <select id="paper"><option value="">— no paper yet —</option></select>
+    </div>
+    <div class="field">
+      <label for="candidate-link">Candidates open <span class="hint">give them this address</span></label>
+      <div class="inp"><input type="text" id="candidate-link" readonly></div>
+    </div>
+  </div>
+
+  <nav class="tabs seg" aria-label="Sections">
+    <button type="button" data-tab="papers" aria-pressed="true">Papers</button>
+    <button type="button" data-tab="write" aria-pressed="false">Write the paper</button>
+    <button type="button" data-tab="candidates" aria-pressed="false">Candidates</button>
+    <button type="button" data-tab="live" aria-pressed="false">Live &amp; results</button>
+    <button type="button" data-tab="report" aria-pressed="false">Integrity report</button>
+    <button type="button" data-tab="setup" aria-pressed="false">Setup &amp; limits</button>
+  </nav>
+
+  <p class="flash" id="flash" role="status" aria-live="polite" hidden></p>
+
+  <!-- papers -->
+  <section class="card panel" id="panel-papers">
+    <h2>Papers</h2>
+    <p class="hint">A paper is one test: its questions, time allowed, proctoring settings and candidates. It locks the moment the first candidate starts — after that its questions, timing and flag rules cannot change, and a wrong key is put right with a recorded key correction.</p>
+    <div class="tablewrap" tabindex="0">
+      <table class="list" id="papers-table">
+        <thead><tr><th>Paper</th><th>Questions</th><th>Time</th><th>Candidates</th><th>State</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="empty" id="papers-empty">No papers yet. Write one under "Write the paper".</p>
+    <div class="btnrow"><button class="btn ghost" type="button" id="new-paper">Start a new paper</button></div>
+  </section>
+
+  <!-- write -->
+  <section class="card panel" id="panel-write" hidden>
+    <h2 id="write-title">Write the paper</h2>
+    <p class="note" id="locked-note" hidden></p>
+    <div class="row3">
+      <div class="field"><label for="w-title">Title</label><div class="inp"><input type="text" id="w-title" maxlength="120" placeholder="e.g. Weekly test — Physics"></div></div>
+      <div class="field"><label for="w-minutes">Time allowed <span class="hint">minutes</span></label><div class="inp"><input type="number" id="w-minutes" min="1" max="600" step="1"></div></div>
+      <div class="field"><label for="w-camera">Webcam snapshots <span class="hint">every N seconds, 0 = off</span></label><div class="inp"><input type="number" id="w-camera" min="0" max="600" step="1"></div></div>
+    </div>
+    <label class="check"><input type="checkbox" id="w-fullscreen"> Lockdown: show the questions only in fullscreen, and record every exit</label>
+    <p class="note" id="camera-warn" hidden>This tool is serving plain http. Browsers allow the webcam only on https (or on this same computer), so candidates on other machines will get no camera and every session will be flagged for it. Restart with <code>-tls-cert</code> and <code>-tls-key</code> — see "Setup &amp; limits".</p>
+
+    <h3 class="sub">Questions</h3>
+    <p class="hint">Write the paper in this plain format — it is the only place questions and keys are kept. Number questions 1, 2, 3 … straight through. Mark the right option with <code>*</code> at the end of its line. <code>[multi]</code> after a question means more than one option is right (scored only on the exact set); <code>[numeric]</code> takes a typed number, with an <code>answer:</code> line and an optional tolerance. <code>marks 4 -1</code> sets the marks and penalty for the questions after it; marks are kept in exact hundredths, so <code>0.33</code> is fine and <code>0.333</code> is refused.</p>
+    <div class="field">
+      <label for="w-source">Paper text</label>
+      <textarea id="w-source" rows="16" spellcheck="false" placeholder="== Section name&#10;marks 4 -1&#10;1. Question text&#10;a) an option&#10;b) the right option *&#10;c) another option&#10;2. A question with several right answers [multi]&#10;a) right *&#10;b) wrong&#10;c) also right *&#10;3. A typed-number question [numeric]&#10;answer: 9.81 ± 0.05"></textarea>
+    </div>
+
+    <h3 class="sub">When to flag a session for review</h3>
+    <p class="hint">These thresholds are your judgment, not a standard — no rule anywhere sets them. A session that reaches one is flagged for a person to look at; it is never marked as cheating. 0 switches a rule off, and every report then says it was off. They lock with the paper.</p>
+    <div class="row3">
+      <div class="field"><label for="r-awayEpisodes">Times away from the test</label><div class="inp"><input type="number" id="r-awayEpisodes" min="0" step="1"></div></div>
+      <div class="field"><label for="r-awaySeconds">Total seconds away</label><div class="inp"><input type="number" id="r-awaySeconds" min="0" step="1"></div></div>
+      <div class="field"><label for="r-fullscreenExits">Fullscreen exits</label><div class="inp"><input type="number" id="r-fullscreenExits" min="0" step="1"></div></div>
+      <div class="field"><label for="r-blockedActions">Copy, paste, right-click, print attempts</label><div class="inp"><input type="number" id="r-blockedActions" min="0" step="1"></div></div>
+      <div class="field"><label for="r-reloads">Reloads or reopened tabs</label><div class="inp"><input type="number" id="r-reloads" min="0" step="1"></div></div>
+      <div class="field"><label for="r-gapSeconds">Silence from the page, seconds <span class="hint" id="gap-hint"></span></label><div class="inp"><input type="number" id="r-gapSeconds" min="0" step="1"></div></div>
+    </div>
+    <p class="hint">Always flagged, with no threshold: the page never confirming monitoring started; the session ending while the candidate was away; the access code tried from a second browser; answers refused for arriving after time; the webcam refused or sending fewer than half the expected snapshots (when asked for); more than one screen reported; and fullscreen being impossible on the candidate's browser (when asked for).</p>
+    <div class="btnrow"><button class="btn primary" type="button" id="w-save">Check and save the paper</button></div>
+    <ul class="errlist" id="w-errors"></ul>
+
+    <div id="key-fix" hidden>
+      <h3 class="sub">Correct the answer key</h3>
+      <p class="hint">For a question whose printed key was wrong. You see every candidate whose total moves before anything is saved; the correction, its reason and that list then stay on every report. Corrections are never edited or removed — a second one simply follows the first.</p>
+      <div class="row3">
+        <div class="field"><label for="k-number">Question number</label><div class="inp"><input type="number" id="k-number" min="1" step="1"></div></div>
+        <div class="field"><label for="k-key">Correct key <span class="hint">b · a, c · 9.81 ± 0.05</span></label><div class="inp"><input type="text" id="k-key" maxlength="60"></div></div>
+        <div class="field"><label for="k-reason">Reason</label><div class="inp"><input type="text" id="k-reason" maxlength="300"></div></div>
+      </div>
+      <div class="btnrow">
+        <button class="btn ghost" type="button" id="k-preview">Show who this changes</button>
+        <button class="btn primary" type="button" id="k-apply" disabled>Save the correction</button>
+      </div>
+      <div id="k-result"></div>
+      <div id="k-history"></div>
+    </div>
+
+    <h3 class="sub">How the paper reads, with its key</h3>
+    <div id="w-preview"><p class="empty">Nothing saved yet.</p></div>
+  </section>
+
+  <!-- candidates -->
+  <section class="card panel" id="panel-candidates" hidden>
+    <h2>Candidates and access codes</h2>
+    <p class="hint">One line per candidate: roll number, a comma, then the name. A roll number already on the paper is refused even when typed differently ("R-01" and "r01" are the same); a repeated name is added and pointed out. Each candidate gets an access code that works in one browser only.</p>
+    <div class="field"><label for="c-lines">Add candidates</label><textarea id="c-lines" rows="5" spellcheck="false" placeholder="R01, Candidate name&#10;R02, Candidate name"></textarea></div>
+    <div class="btnrow">
+      <button class="btn primary" type="button" id="c-add">Add</button>
+      <button class="btn ghost" type="button" id="c-print">Print access-code slips</button>
+      <button class="btn ghost" type="button" id="c-open">Open the paper for starting</button>
+    </div>
+    <div id="c-result"></div>
+    <div class="tablewrap" tabindex="0">
+      <table class="list" id="cand-table">
+        <thead><tr><th>Roll</th><th>Name</th><th>Access code</th><th>Status</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="empty" id="cand-empty">No candidates on this paper.</p>
+  </section>
+
+  <!-- live -->
+  <section class="card panel" id="panel-live" hidden>
+    <h2>Live sessions and results</h2>
+    <div class="counts" id="live-counts"></div>
+    <p class="hint">Refreshes every 10 seconds while this tab is open. "Last heard" is how long ago the candidate's page reported in; it reports at least every 15 seconds while it is running, so a large number means the page is closed, offline or silenced. Scores are worked out from the current key every time — they are never stored — so a key correction moves them everywhere at once.</p>
+    <div class="tablewrap" tabindex="0">
+      <table class="list" id="live-table">
+        <thead><tr><th>Candidate</th><th>Status</th><th>Time left</th><th>Last heard</th><th>Answered</th><th>Score</th><th>Flags</th><th>Review</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="empty" id="live-empty">No candidates on this paper.</p>
+    <div class="btnrow"><button class="btn ghost" type="button" id="csv">Download results (CSV)</button><button class="btn ghost" type="button" id="live-refresh">Refresh now</button></div>
+  </section>
+
+  <!-- report -->
+  <section class="card panel" id="panel-report" hidden>
+    <h2>Integrity report</h2>
+    <div class="field noprint">
+      <label for="r-cand">Candidate</label>
+      <select id="r-cand"><option value="">— choose a candidate —</option></select>
+    </div>
+    <div id="report"><p class="empty">Choose a candidate who has started the paper.</p></div>
+    <div id="review-box" class="noprint" hidden>
+      <h3 class="sub">Record your review</h3>
+      <p class="hint">What a person concluded after looking — at the events, the snapshots and anything else you know. It is added to the report with your name and the time, and never replaces an earlier review.</p>
+      <div class="row2">
+        <div class="field"><label for="rv-decision">Decision</label>
+          <select id="rv-decision"><option value="">— choose —</option><option value="no-concern">Reviewed: no concern</option><option value="concern">Reviewed: concern</option></select></div>
+        <div class="field"><label for="rv-by">Reviewer</label><div class="inp"><input type="text" id="rv-by" maxlength="100"></div></div>
+      </div>
+      <div class="field"><label for="rv-note">Note <span class="hint">what you looked at and why you decided</span></label><textarea id="rv-note" rows="3"></textarea></div>
+      <div class="btnrow">
+        <button class="btn primary" type="button" id="rv-save">Add review</button>
+        <button class="btn ghost" type="button" id="r-print">Print this report</button>
+        <button class="btn ghost" type="button" id="r-release">Release to a new browser</button>
+        <button class="btn danger" type="button" id="r-delimg">Delete this candidate's webcam images</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- setup -->
+  <section class="card panel" id="panel-setup" hidden>
+    <h2>Setup, and what this cannot do</h2>
+    <div class="prose">
+      <p><strong>Where your data is.</strong> Everything — papers, keys, candidates, answers, event logs and reviews — is in one file, <code id="setup-file">the data file printed at start-up</code>, and the webcam images in a folder beside it ending <code>.snapshots</code>. Both are readable only by the computer account that runs the tool. Back the file up after each test. Nothing is sent anywhere.</p>
+      <p><strong>Letting candidates connect.</strong> Start the tool with <code>-addr 0.0.0.0:8080</code> and give candidates <code>http://&lt;this computer's address&gt;:8080/take/</code>. Over plain http, browsers on other machines refuse the webcam (they allow it only on https or on the same computer). For webcam snapshots, start with <code>-tls-cert cert.pem -tls-key key.pem</code>; a certificate your candidates' browsers trust is your job — a self-signed one makes every browser show a warning first.</p>
+      <p><strong>What the lockdown is.</strong> A web page cannot lock a computer. This page hides the questions outside fullscreen, blocks copy, paste and right-click, and records every time the candidate leaves. It cannot stop them leaving, and it cannot see anything outside the browser.</p>
+      <p><strong>What a report with no flags means.</strong> That no rule you set was reached by what the browser could observe. It is not a finding that the candidate worked alone. Every report lists what it cannot see.</p>
+      <p><strong>Candidates' personal data.</strong> Names, answers, behaviour logs and webcam images are personal data. In India the Digital Personal Data Protection Act, 2023 has notice (section 5) and consent (section 6) provisions; in the Philippines the Data Privacy Act of 2012 (Republic Act No. 10173) gives data subjects the right to be informed (section 16). Check how they apply to your centre — this tool shows each candidate what is recorded before their clock starts, but it does not make you compliant with anything.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · free tools for small businesses · MIT licensed</span>
+    <span><a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a></span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

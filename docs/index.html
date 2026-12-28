@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'">
+<title>Self-Hosted Lockdown Online-Test Proctor · Open MSME</title>
+<meta name="description" content="A free, self-hosted test engine for coaching, review and skilling centres: timed objective papers in browser fullscreen, a log of tab switches and focus loss, optional webcam snapshots, automatic scoring, and a per-candidate integrity report that flags sessions for human review.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> Test Proctor <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Education &amp; skilling · India and the Philippines</p>
+    <h1>Self-hosted lockdown online-test proctor</h1>
+    <p class="lede">When a weekly test moves online, tab-switching, second screens and phones make its results hard to trust — and commercial proctoring is priced per candidate. This is one small program a centre runs on its own computer: it delivers a timed paper in fullscreen, records what the browser can see, scores the objective questions, and hands a person an integrity report to review.</p>
+    <div class="who">
+      <span class="pill">Coaching, review and skilling centres</span>
+      <span class="pill reg">Flags for review — never a verdict</span>
+      <span class="pill">One binary · nothing leaves your machine</span>
+    </div>
+  </section>
+
+  <div class="prose">
+
+    <h2>What it does</h2>
+    <div class="featgrid">
+      <div class="feat"><h3>Timed papers, server clock</h3><p>The deadline is kept on your computer, not the candidate's. Reloading the page resumes the same sitting with the time that is really left; answers arriving after time are refused and written into the log.</p></div>
+      <div class="feat"><h3>Browser lockdown</h3><p>Questions show only in fullscreen. Copy, paste, right-click and print are blocked and logged. Every tab switch, focus loss, fullscreen exit, reload and dropped connection is recorded with its duration.</p></div>
+      <div class="feat"><h3>Optional webcam snapshots</h3><p>A small picture at the start and every N seconds, kept beside the data file. Refusing the camera does not stop the test; it is flagged. Images can be deleted per candidate.</p></div>
+      <div class="feat"><h3>Exact scoring</h3><p>Single-answer, multi-answer (exact set) and typed-number questions with a tolerance. Marks and penalties in exact hundredths; unattempted questions never cost marks.</p></div>
+      <div class="feat"><h3>Integrity report</h3><p>Per candidate: score by section, each flag with the rule you set and what was seen, time away, silences, snapshots, the full event log — and a list of what the browser cannot see.</p></div>
+      <div class="feat"><h3>Human review</h3><p>A reviewer records "no concern" or "concern" with a note. Reviews and answer-key corrections are append-only and stay on every report.</p></div>
+    </div>
+
+    <h2>A worked example (made up)</h2>
+    <p>The names and numbers here are invented to show the arithmetic. A four-question paper, 30 minutes, webcam every 20 seconds:</p>
+<pre tabindex="0"><code>== Physics
+marks 4 -1
+1. A ball is dropped from rest. Its speed after 2 s, with g = 10 m/s², is
+a) 5 m/s
+b) 20 m/s *
+c) 40 m/s
+2. Which are vectors? [multi]
+a) velocity *
+b) mass
+c) force *
+== Maths
+marks 1 -0.25
+3. 22/7 to two decimal places [numeric]
+answer: 3.14 ± 0.005
+4. Two plus two
+a) 3
+b) 4 *</code></pre>
+    <p>A candidate answers (b), (a) only, <code>3.145</code> and (a). By hand: Q1 right, +4. Q2 picks only one of the two right options, so it is wrong, −1 (no part marks). Q3: |3.145 − 3.14| = 0.005, inside the tolerance, which is inclusive, +1. Q4 wrong, −0.25. Physics 3, Maths 0.75, <strong>total 3.75 of 10</strong>. The tool's report and its CSV show the same 3.75.</p>
+    <p>During the sitting the window lost focus from 10:03:52 to 10:03:55. The page sent "blur" at once and "hidden" a second later from its queue. Both are placed at the moment they happened and merged into <strong>one trip away of 3 seconds</strong>, below the default rules (3 trips, or 30 seconds in all). The candidate left fullscreen once (the questions were hidden until they came back), tried one copy, and 2 of the 2 expected snapshots arrived. Then the same access code was tried from a second browser and refused. That is the one flag: <em>one access code, one browser — the code was tried from another browser 1 time(s)</em>. A reviewer looked, recorded "reviewed: no concern" with a note, and the report printed with all of it.</p>
+
+    <h2>How to run it</h2>
+    <ol class="steps">
+      <li>Install Go 1.25 or newer, then build: <code>go build</code> in the repository folder. There are no other dependencies.</li>
+      <li>Run <code>./self-hosted-lockdown-online-test-proctor -addr 0.0.0.0:8080</code>. It prints a proctor address with a key (<code>http://…/#key=…</code>) — open that yourself and keep the key private: anyone with it can read the answer key.</li>
+      <li>Write the paper, set the flag thresholds, add candidates (roll, name), print the access-code slips, and open the paper.</li>
+      <li>Candidates open <code>http://&lt;your computer&gt;:8080/take/</code>, type their code, read what is recorded, and start.</li>
+      <li>Watch "Live &amp; results"; afterwards open each flagged candidate's integrity report, review it, and download the results CSV.</li>
+    </ol>
+<pre tabindex="0"><code>go build
+./self-hosted-lockdown-online-test-proctor -addr 0.0.0.0:8080 -data ./weekly-tests-data.json
+# for webcam snapshots from other machines, serve https:
+./self-hosted-lockdown-online-test-proctor -addr 0.0.0.0:8443 -tls-cert cert.pem -tls-key key.pem</code></pre>
+    <p>Browsers allow the webcam only on https or on the same computer. Over plain http on your network, candidates' cameras cannot be used, and every session on a webcam paper is flagged for it. You provide the certificate; a self-signed one makes each browser warn first.</p>
+
+    <h2>What a flag means, and what it cannot</h2>
+    <div class="note">
+      <p><strong>A flag is a reason for a person to look. It is never a finding of cheating, and no flag is not a finding of honesty.</strong> A web page cannot lock a computer: it can hide its own questions outside fullscreen and record when the candidate leaves, but it cannot see a phone, a book, a second computer, another person in the room, or a candidate who disables the page's own script. Silence from the page is flagged; what happened during it is unknown. The tool does not analyse webcam images — a person looks at them.</p>
+      <p>The thresholds are yours to set. No regulation or standard sets them, and they lock with the paper when the first candidate starts.</p>
+    </div>
+
+    <h2>Candidates' data</h2>
+    <p>Names, answers, behaviour logs and webcam images are personal data. They stay in one data file and one folder beside it, readable only by the computer account that runs the tool. In India the Digital Personal Data Protection Act, 2023 has notice (section 5) and consent (section 6) provisions; in the Philippines the Data Privacy Act of 2012 (Republic Act No. 10173) gives data subjects the right to be informed (section 16). The tool shows every candidate what is recorded before the clock starts. That does not make a centre compliant with either law; check how they apply to you.</p>
+
+    <h2>Related tools</h2>
+    <p>For paper-based tests, see the Offline Phone-Camera OMR Scanner &amp; Grader; to build papers from a tagged question bank, the Blueprint Question-Bank Tagger &amp; Paper Generator; for board-exam mocks, the PRC Board-Exam Mock &amp; Pass-Probability Platform — all in the <a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">Open MSME catalog</a>.</p>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · free tools for small businesses · MIT licensed</span>
+    <span><a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a></span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+</body>
+</html>

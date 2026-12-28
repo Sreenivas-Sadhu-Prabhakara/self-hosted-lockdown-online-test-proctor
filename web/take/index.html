@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data: blob:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'; connect-src 'self'; media-src 'self' blob:">
+<meta name="robots" content="noindex, nofollow">
+<title>Online test · Open MSME</title>
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<script src="../assets/theme-init.js"></script>
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/accent.css">
+<link rel="stylesheet" href="../assets/app.css">
+</head>
+<body class="take">
+
+<header class="topbar" id="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> Online test <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main>
+  <p class="flash wrap" id="flash" role="alert" hidden></p>
+
+  <!-- 1. access code -->
+  <section class="wrap screen" id="s-code">
+    <h1>Start your test</h1>
+    <p class="hint">Type the access code from the slip your centre gave you. Use the same browser on the same computer for the whole test: the code works in one browser only.</p>
+    <form id="code-form" class="card-ish">
+      <div class="field">
+        <label for="code">Access code <span class="hint">eight letters and numbers, like ABCD-2345</span></label>
+        <input type="text" id="code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="20" required>
+      </div>
+      <div class="btnrow"><button class="btn primary" type="submit">Continue</button></div>
+    </form>
+    <h2 class="sub">What this page records while you sit the test</h2>
+    <p class="hint">Before the clock starts you will see exactly what your centre's paper records. A test page can record: when you switch to another tab, window or app; when you leave fullscreen; attempts to copy, paste, right-click or print; when the page closes, reloads or loses its connection; and — only if your centre turned it on and you allow it — a small webcam picture at a fixed interval. Everything goes to your centre's own computer and nowhere else.</p>
+  </section>
+
+  <!-- 2. consent / continue -->
+  <section class="wrap screen" id="s-consent" hidden>
+    <h1 id="c-title"></h1>
+    <p id="c-who" class="lede"></p>
+    <p id="c-time"></p>
+    <h2 class="sub">While you sit this paper, this page records</h2>
+    <ul class="records" id="c-records"></ul>
+    <p class="note" id="c-camnote" hidden></p>
+    <p class="hint">The records go to your centre's own computer and nowhere else. A proctor looks at them; this page does not decide anything about you. If something goes wrong — your computer restarts, the connection drops — reopen this page in the same browser: your saved answers and remaining time are kept.</p>
+    <div class="btnrow">
+      <button class="btn primary" type="button" id="c-go">I understand — start the test</button>
+      <button class="btn ghost" type="button" id="c-back">Use a different code</button>
+    </div>
+  </section>
+
+  <!-- 3. the paper -->
+  <section id="s-paper" hidden>
+    <div class="testbar" role="region" aria-label="Test status">
+      <span class="clock" id="clock" role="timer" aria-live="off">--:--</span>
+      <span class="hint" id="progress"></span>
+      <span class="sp"></span>
+      <span class="net chip" id="net" role="status" aria-live="polite">connected</span>
+    </div>
+    <div class="paper" id="paper"></div>
+    <div class="paper submitbox">
+      <p class="hint" id="submit-summary"></p>
+      <div class="btnrow">
+        <button class="btn primary" type="button" id="submit">Submit the test</button>
+      </div>
+      <div id="confirm" hidden>
+        <p><strong>Submit now?</strong> You cannot change any answer after this.</p>
+        <div class="btnrow">
+          <button class="btn primary" type="button" id="confirm-yes">Yes, submit</button>
+          <button class="btn ghost" type="button" id="confirm-no">Keep working</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. finished -->
+  <section class="wrap screen" id="s-done" hidden>
+    <h1 id="d-title">Test finished</h1>
+    <p id="d-text" class="lede"></p>
+    <p class="hint">Your answers are with your centre. Results and any review are theirs to share with you. You can close this page.</p>
+  </section>
+
+  <div class="gate" id="gate" hidden>
+    <div class="box">
+      <h2 id="gate-title">The paper is hidden</h2>
+      <p id="gate-text">This test runs in fullscreen. Leaving fullscreen has been recorded. Return to fullscreen to carry on; your time is still running.</p>
+      <div class="btnrow">
+        <button class="btn primary" type="button" id="gate-btn">Go fullscreen</button>
+        <button class="btn ghost" type="button" id="gate-skip" hidden>Carry on without fullscreen</button>
+      </div>
+    </div>
+  </div>
+  <video class="cam" id="cam" muted playsinline autoplay hidden aria-label="Your webcam preview"></video>
+</main>
+
+<script src="../assets/ui.js"></script>
+<script src="take.js"></script>
+</body>
+</html>
